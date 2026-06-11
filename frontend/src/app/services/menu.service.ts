@@ -21,9 +21,9 @@ export class MenuService {
     const categories = this.storage.get<Category[]>(this.categoryKey, []);
     const items = this.storage.get<MenuItem[]>(this.itemKey, []);
     const seededCategories = categories.length > 0 ? categories : this.seedCategories();
-    const seededItems = items.length > 0 ? items : this.seedItems(seededCategories);
+    const migratedItems = this.migrateItems(items.length > 0 ? items : this.seedItems(seededCategories));
     this.categoriesSubject = new BehaviorSubject<Category[]>(this.sortCategories(seededCategories));
-    this.itemsSubject = new BehaviorSubject<MenuItem[]>(seededItems);
+    this.itemsSubject = new BehaviorSubject<MenuItem[]>(migratedItems);
     this.categories$ = this.categoriesSubject.asObservable();
     this.items$ = this.itemsSubject.asObservable();
     this.categoryCounts$ = combineLatest([this.categories$, this.items$]).pipe(
@@ -61,6 +61,7 @@ export class MenuService {
       id: this.createId(),
       description: input.description.slice(0, 200),
       price: this.normalizePrice(input.price),
+      isSoldOut: input.isSoldOut ?? false,
       createdAt: now,
       updatedAt: now
     };
@@ -76,8 +77,18 @@ export class MenuService {
           ...input,
           description: input.description.slice(0, 200),
           price: this.normalizePrice(input.price),
+          isSoldOut: input.isSoldOut ?? false,
           updatedAt: Date.now()
         }
+      : item
+    );
+    this.itemsSubject.next(updated);
+    this.persistItems();
+  }
+
+  toggleSoldOut(id: string): void {
+    const updated = this.itemsSubject.value.map((item) => item.id === id
+      ? { ...item, isSoldOut: !item.isSoldOut, updatedAt: Date.now() }
       : item
     );
     this.itemsSubject.next(updated);
@@ -159,6 +170,13 @@ export class MenuService {
     return Math.max(0, Math.round(value * 100) / 100);
   }
 
+  private migrateItems(items: MenuItem[]): MenuItem[] {
+    return items.map((item) => ({
+      isSoldOut: false,
+      ...item
+    }));
+  }
+
   private seedCategories(): Category[] {
     return [
       { id: 'cat-appetizer', name: '开胃菜', sortOrder: 1, color: '#FF6B35', icon: '🥗' },
@@ -172,21 +190,21 @@ export class MenuService {
     const categoryId = (name: string) => categories.find((category) => category.name === name)?.id ?? '';
     const now = Date.now();
     const rows: Array<Omit<MenuItem, 'id' | 'createdAt' | 'updatedAt' | 'image' | 'categoryId'> & { category: string; icon: string }> = [
-      { name: '凯撒沙拉', description: '罗马生菜、帕玛森芝士与烤面包粒，口感清爽。', price: 38, category: '开胃菜', icon: '🥗', isRecommended: false, spiceLevel: SpiceLevel.NONE, isVegetarian: false },
-      { name: '蒜香面包', description: '外脆内软的手工法棍，搭配浓郁蒜香黄油。', price: 22, category: '开胃菜', icon: '🥖', isRecommended: false, spiceLevel: SpiceLevel.NONE, isVegetarian: true },
-      { name: '四川口水鸡', description: '红油椒香与鲜嫩鸡肉融合，适合作为招牌前菜。', price: 45, category: '开胃菜', icon: '🍗', isRecommended: true, spiceLevel: SpiceLevel.MEDIUM, isVegetarian: false },
-      { name: '香煎三文鱼', description: '低温慢煎三文鱼配时蔬与柠檬黄油汁。', price: 128, category: '主菜', icon: '🐟', isRecommended: true, spiceLevel: SpiceLevel.NONE, isVegetarian: false },
-      { name: '黑椒牛排', description: '精选牛排搭配黑椒汁，外焦内嫩。', price: 168, category: '主菜', icon: '🥩', isRecommended: true, spiceLevel: SpiceLevel.MILD, isVegetarian: false },
-      { name: '宫保鸡丁', description: '鸡丁、花生与干辣椒快炒，咸甜微辣。', price: 58, category: '主菜', icon: '🍛', isRecommended: false, spiceLevel: SpiceLevel.MEDIUM, isVegetarian: false },
-      { name: '意式海鲜意面', description: '鲜虾、贝类与番茄白酒汁包裹劲道意面。', price: 88, category: '主菜', icon: '🍝', isRecommended: false, spiceLevel: SpiceLevel.NONE, isVegetarian: false },
-      { name: '麻婆豆腐', description: '豆腐软嫩，花椒麻香明显，热辣下饭。', price: 38, category: '主菜', icon: '🌶️', isRecommended: false, spiceLevel: SpiceLevel.HOT, isVegetarian: true },
-      { name: '素食咖喱', description: '椰香咖喱搭配根茎蔬菜，温和饱满。', price: 48, category: '主菜', icon: '🍛', isRecommended: false, spiceLevel: SpiceLevel.MILD, isVegetarian: true },
-      { name: '提拉米苏', description: '马斯卡彭奶油与咖啡酒香层层叠合。', price: 42, category: '甜品', icon: '🍮', isRecommended: true, spiceLevel: SpiceLevel.NONE, isVegetarian: false },
-      { name: '芒果布丁', description: '果香浓郁，口感顺滑，适合餐后分享。', price: 32, category: '甜品', icon: '🥭', isRecommended: false, spiceLevel: SpiceLevel.NONE, isVegetarian: false },
-      { name: '抹茶冰淇淋', description: '抹茶茶香清苦，奶香收尾柔和。', price: 28, category: '甜品', icon: '🍨', isRecommended: false, spiceLevel: SpiceLevel.NONE, isVegetarian: true },
-      { name: '经典莫吉托', description: '青柠、薄荷与气泡感组合，清爽解腻。', price: 35, category: '饮品', icon: '🍹', isRecommended: false, spiceLevel: SpiceLevel.NONE, isVegetarian: true },
-      { name: '鲜榨橙汁', description: '每日鲜榨，酸甜平衡。', price: 25, category: '饮品', icon: '🍊', isRecommended: false, spiceLevel: SpiceLevel.NONE, isVegetarian: true },
-      { name: '拿铁咖啡', description: '浓缩咖啡与绵密奶泡，温润香醇。', price: 32, category: '饮品', icon: '☕', isRecommended: false, spiceLevel: SpiceLevel.NONE, isVegetarian: true }
+      { name: '凯撒沙拉', description: '罗马生菜、帕玛森芝士与烤面包粒，口感清爽。', price: 38, category: '开胃菜', icon: '🥗', isRecommended: false, spiceLevel: SpiceLevel.NONE, isVegetarian: false, isSoldOut: false },
+      { name: '蒜香面包', description: '外脆内软的手工法棍，搭配浓郁蒜香黄油。', price: 22, category: '开胃菜', icon: '🥖', isRecommended: false, spiceLevel: SpiceLevel.NONE, isVegetarian: true, isSoldOut: false },
+      { name: '四川口水鸡', description: '红油椒香与鲜嫩鸡肉融合，适合作为招牌前菜。', price: 45, category: '开胃菜', icon: '🍗', isRecommended: true, spiceLevel: SpiceLevel.MEDIUM, isVegetarian: false, isSoldOut: false },
+      { name: '香煎三文鱼', description: '低温慢煎三文鱼配时蔬与柠檬黄油汁。', price: 128, category: '主菜', icon: '🐟', isRecommended: true, spiceLevel: SpiceLevel.NONE, isVegetarian: false, isSoldOut: false },
+      { name: '黑椒牛排', description: '精选牛排搭配黑椒汁，外焦内嫩。', price: 168, category: '主菜', icon: '🥩', isRecommended: true, spiceLevel: SpiceLevel.MILD, isVegetarian: false, isSoldOut: false },
+      { name: '宫保鸡丁', description: '鸡丁、花生与干辣椒快炒，咸甜微辣。', price: 58, category: '主菜', icon: '🍛', isRecommended: false, spiceLevel: SpiceLevel.MEDIUM, isVegetarian: false, isSoldOut: false },
+      { name: '意式海鲜意面', description: '鲜虾、贝类与番茄白酒汁包裹劲道意面。', price: 88, category: '主菜', icon: '🍝', isRecommended: false, spiceLevel: SpiceLevel.NONE, isVegetarian: false, isSoldOut: false },
+      { name: '麻婆豆腐', description: '豆腐软嫩，花椒麻香明显，热辣下饭。', price: 38, category: '主菜', icon: '🌶️', isRecommended: false, spiceLevel: SpiceLevel.HOT, isVegetarian: true, isSoldOut: false },
+      { name: '素食咖喱', description: '椰香咖喱搭配根茎蔬菜，温和饱满。', price: 48, category: '主菜', icon: '🍛', isRecommended: false, spiceLevel: SpiceLevel.MILD, isVegetarian: true, isSoldOut: false },
+      { name: '提拉米苏', description: '马斯卡彭奶油与咖啡酒香层层叠合。', price: 42, category: '甜品', icon: '🍮', isRecommended: true, spiceLevel: SpiceLevel.NONE, isVegetarian: false, isSoldOut: false },
+      { name: '芒果布丁', description: '果香浓郁，口感顺滑，适合餐后分享。', price: 32, category: '甜品', icon: '🥭', isRecommended: false, spiceLevel: SpiceLevel.NONE, isVegetarian: false, isSoldOut: false },
+      { name: '抹茶冰淇淋', description: '抹茶茶香清苦，奶香收尾柔和。', price: 28, category: '甜品', icon: '🍨', isRecommended: false, spiceLevel: SpiceLevel.NONE, isVegetarian: true, isSoldOut: false },
+      { name: '经典莫吉托', description: '青柠、薄荷与气泡感组合，清爽解腻。', price: 35, category: '饮品', icon: '🍹', isRecommended: false, spiceLevel: SpiceLevel.NONE, isVegetarian: true, isSoldOut: false },
+      { name: '鲜榨橙汁', description: '每日鲜榨，酸甜平衡。', price: 25, category: '饮品', icon: '🍊', isRecommended: false, spiceLevel: SpiceLevel.NONE, isVegetarian: true, isSoldOut: false },
+      { name: '拿铁咖啡', description: '浓缩咖啡与绵密奶泡，温润香醇。', price: 32, category: '饮品', icon: '☕', isRecommended: false, spiceLevel: SpiceLevel.NONE, isVegetarian: true, isSoldOut: false }
     ];
 
     return rows.map((row, index) => ({
@@ -199,6 +217,7 @@ export class MenuService {
       isRecommended: row.isRecommended,
       spiceLevel: row.spiceLevel,
       isVegetarian: row.isVegetarian,
+      isSoldOut: row.isSoldOut,
       createdAt: now + index,
       updatedAt: now + index
     }));

@@ -142,6 +142,58 @@ td span {
   text-align: center;
 }
 
+.chip.sold-out-chip {
+  background: color-mix(in oklch, #757575 18%, transparent);
+  color: #616161;
+}
+
+.sold-out-row {
+  opacity: 0.6;
+}
+
+.switch {
+  position: relative;
+  display: inline-block;
+  width: 44px;
+  height: 24px;
+}
+
+.switch input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.slider {
+  position: absolute;
+  cursor: pointer;
+  inset: 0;
+  background-color: var(--surface-strong);
+  border-radius: 24px;
+  transition: 0.2s;
+}
+
+.slider::before {
+  position: absolute;
+  content: '';
+  height: 18px;
+  width: 18px;
+  left: 3px;
+  bottom: 3px;
+  background-color: white;
+  border-radius: 50%;
+  transition: 0.2s;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+}
+
+.switch input:checked + .slider {
+  background-color: #757575;
+}
+
+.switch input:checked + .slider::before {
+  transform: translateX(20px);
+}
+
 @media (max-width: 780px) {
   .page-header,
   .filters {

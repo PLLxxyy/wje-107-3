@@ -47,7 +47,8 @@ export class ItemManagementComponent implements OnInit, UnsavedChangesAware {
           image: item.image,
           isRecommended: item.isRecommended,
           spiceLevel: item.spiceLevel,
-          isVegetarian: item.isVegetarian
+          isVegetarian: item.isVegetarian,
+          isSoldOut: item.isSoldOut
         };
       }
     }
@@ -131,7 +132,8 @@ export class ItemManagementComponent implements OnInit, UnsavedChangesAware {
       image: 'icon:🍽️',
       isRecommended: false,
       spiceLevel: SpiceLevel.NONE,
-      isVegetarian: false
+      isVegetarian: false,
+      isSoldOut: false
     };
   }
 }
