@@ -46,6 +46,7 @@ export class ItemManagementComponent implements OnInit, UnsavedChangesAware {
           categoryId: item.categoryId,
           image: item.image,
           isRecommended: item.isRecommended,
+          isSoldOut: item.isSoldOut,
           spiceLevel: item.spiceLevel,
           isVegetarian: item.isVegetarian
         };
@@ -130,6 +131,7 @@ export class ItemManagementComponent implements OnInit, UnsavedChangesAware {
       categoryId: '',
       image: 'icon:🍽️',
       isRecommended: false,
+      isSoldOut: false,
       spiceLevel: SpiceLevel.NONE,
       isVegetarian: false
     };

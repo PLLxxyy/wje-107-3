@@ -111,3 +111,49 @@ p {
   background: color-mix(in oklch, var(--success) 16%, transparent);
   color: var(--success);
 }
+
+.chip.sold-out-chip {
+  background: color-mix(in oklch, #9E9E9E 24%, transparent);
+  color: #616161;
+  font-weight: 800;
+}
+
+.menu-item-card.sold-out {
+  opacity: 0.55;
+  filter: grayscale(0.85);
+  position: relative;
+  overflow: hidden;
+}
+
+.menu-item-card.sold-out .thumb {
+  filter: grayscale(1);
+}
+
+.sold-out-overlay {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) rotate(-18deg);
+  pointer-events: none;
+  z-index: 2;
+}
+
+.sold-out-overlay span {
+  display: inline-block;
+  padding: 6px 18px;
+  border: 2.5px solid #EF5350;
+  border-radius: 6px;
+  color: #EF5350;
+  font-size: 14px;
+  font-weight: 900;
+  letter-spacing: 2px;
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.compact .sold-out-overlay span {
+  padding: 3px 10px;
+  border-width: 2px;
+  font-size: 10px;
+  letter-spacing: 1px;
+}

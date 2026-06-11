@@ -37,6 +37,14 @@
     <article *ngFor="let item of filteredItems(vm.items); trackBy: trackByItem" class="item-card-shell">
       <app-menu-item-card [menuItem]="item"></app-menu-item-card>
       <div class="row-actions">
+        <button
+          type="button"
+          class="toolbar-button"
+          [class.primary]="!item.isSoldOut"
+          (click)="toggleSoldOut(item)"
+        >
+          {{ item.isSoldOut ? '取消售罄' : '标记售罄' }}
+        </button>
         <a [routerLink]="['/items', item.id]" class="toolbar-button">编辑</a>
         <button type="button" class="toolbar-button danger" (click)="deleteCandidate = item">删除</button>
       </div>
@@ -52,11 +60,12 @@
           <th>价格</th>
           <th>辣度</th>
           <th>标签</th>
+          <th>售罄</th>
           <th>操作</th>
         </tr>
       </thead>
       <tbody>
-        <tr *ngFor="let item of filteredItems(vm.items); trackBy: trackByItem">
+        <tr *ngFor="let item of filteredItems(vm.items); trackBy: trackByItem" [class.row-sold-out]="item.isSoldOut">
           <td>
             <strong>{{ item.name }}</strong>
             <span>{{ item.description }}</span>
@@ -70,6 +79,16 @@
           <td>
             <span *ngIf="item.isRecommended" class="chip">推荐</span>
             <span *ngIf="item.isVegetarian" class="chip green">素食</span>
+          </td>
+          <td>
+            <button
+              type="button"
+              class="chip-toggle"
+              [class.sold-out-active]="item.isSoldOut"
+              (click)="toggleSoldOut(item)"
+            >
+              {{ item.isSoldOut ? '已售罄' : '在售' }}
+            </button>
           </td>
           <td class="table-actions">
             <a [routerLink]="['/items', item.id]" class="toolbar-button">编辑</a>

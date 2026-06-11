@@ -131,6 +131,38 @@ td span {
   color: var(--success);
 }
 
+.chip-toggle {
+  display: inline-block;
+  padding: 4px 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: color-mix(in oklch, var(--success) 14%, transparent);
+  color: var(--success);
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: all 140ms ease;
+}
+
+.chip-toggle:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+}
+
+.chip-toggle.sold-out-active {
+  background: color-mix(in oklch, #EF5350 18%, transparent);
+  border-color: color-mix(in oklch, #EF5350 30%, transparent);
+  color: #EF5350;
+}
+
+tr.row-sold-out {
+  opacity: 0.7;
+}
+
+tr.row-sold-out strong {
+  color: #9E9E9E;
+}
+
 .muted,
 .empty {
   color: var(--muted-text);

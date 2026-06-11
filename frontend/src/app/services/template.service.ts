@@ -211,6 +211,7 @@ export class TemplateService {
       categoryId: '',
       image: 'icon:🍽️',
       isRecommended: false,
+      isSoldOut: false,
       spiceLevel: SpiceLevel.NONE,
       isVegetarian: false,
       createdAt: 0,

@@ -75,6 +75,10 @@ export class MenuListComponent {
     }
   }
 
+  toggleSoldOut(item: MenuItem): void {
+    this.menuService.toggleSoldOut(item.id);
+  }
+
   trackByItem(_index: number, item: MenuItem): string {
     return item.id;
   }
