@@ -10,7 +10,6 @@ export interface MenuItem {
   isRecommended: boolean;
   spiceLevel: SpiceLevel;
   isVegetarian: boolean;
-  isSoldOut: boolean;
   createdAt: number;
   updatedAt: number;
 }
@@ -24,5 +23,4 @@ export interface MenuItemInput {
   isRecommended: boolean;
   spiceLevel: SpiceLevel;
   isVegetarian: boolean;
-  isSoldOut: boolean;
 }
